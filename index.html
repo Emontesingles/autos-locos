@@ -1656,14 +1656,11 @@ function playerFrame(){
 $('bStudent').onclick=()=>goto(()=>{show('join');const c=new URLSearchParams(location.search).get('code');if(c)$('code').value=c.toUpperCase();});
 $('bBack1').onclick=()=>show('home');
 $('bTeacher').onclick=async()=>{
-  const p=await ask('Contraseña de profe','pass');
-  if(p===null)return;
-  if(p!==CONFIG.TEACHER_PASS){await ask('Contraseña incorrecta','info');return}
   goto(()=>startHost());
 };
 (function(){let o=null;try{o=JSON.parse(localStorage.vr_host||'null')}catch(e){}
   if(o&&o.code&&Date.now()-o.ts<SESS_TTL){$('resCode').textContent=o.code;$('bResume').style.display='';
-    $('bResume').onclick=async()=>{if(await ask('Contraseña de profe','pass')!==CONFIG.TEACHER_PASS)return;goto(()=>startHost(o.code))}}})();
+    $('bResume').onclick=()=>{goto(()=>startHost(o.code))}}})();
 loadTop($('topList'));loadHall($('hallHome'));$('homeLogo').innerHTML=LOGO_SVG;
 
 /* =====================================================
