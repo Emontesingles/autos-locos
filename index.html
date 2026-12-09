@@ -1793,11 +1793,11 @@ function hostTick(){
     else if(H.status==='lobby')send(H.ch,stateMsg(0,true));
   }
 }
-/* BOXES: el reparto es dinámico. Cuantos más puestos vas por detrás, menos ruedas cambias (el resto las hacen los mecánicos). */
+/* BOXES: el reparto es dinámico. Según los ACIERTOS de la 1ª mitad (no la posición): con los mismos aciertos, mismos símbolos; cuantos menos aciertos, menos ruedas cambias (el resto las hacen los mecánicos). */
 function hostPit(pl,now){
   queueEv({k:'pit',a:Object.keys(H.players).find(k=>H.players[k]===pl)});
   pl.pitDone=true;pl.pitAt=now;
-  const all=Object.values(H.players),r=all.filter(o=>o!==pl&&o.p>pl.p).length,N=all.length,f=N>1?r/(N-1):0;
+  const all=Object.values(H.players),r=all.filter(o=>o!==pl&&(o.qok|0)>(pl.qok|0)).length,N=all.length,f=N>1?r/(N-1):0;
   pl.pit=pl.pitW=f<=.34?4:(f<=.67?3:2);
   pl.botTap=(4500+Math.random()*8000)*pl.pit/4;pl.botPit=pl.botTap+11000;
 }
