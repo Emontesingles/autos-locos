@@ -665,7 +665,7 @@ const CONFIG={
   TEACHER_PASS:'Edumenta',   // CÁMBIALA
   ADMIN_PASS:'Edumenta',     // CÁMBIALA
   TRACK:100, STEP:8, STREAK_BONUS:4, PENALTY_MS:2000, TURBO_MS:1600, TIME_LIMIT:120,
-  QN:6, RACE_S:18, QUIZ_MAX:100, PIT_AT:50, PIT_FIRE_W:2100, PIT_NICE_W:3200, PIT_BONUS_FIRE:6, PIT_BONUS_NICE:3, PIT_MAX_MS:55000
+  QN:6, RACE_S:18, QUIZ_MAX:100, PIT_AT:50, PIT_FIRE_W:2100, PIT_NICE_W:3200, PIT_BONUS_FIRE:2, PIT_BONUS_NICE:1, PIT_MAX_MS:55000
 };
 const SESS_TTL=3*3600*1000;
 // Todos los coches tienen EXACTAMENTE las mismas reglas: gana quien mejor sabe inglés.
@@ -1807,7 +1807,7 @@ function endPit(pl,ms){
   ms=Math.max(800*w,Math.min(60000,ms|0));pl.pitMs=ms;
   if(ms<CONFIG.PIT_FIRE_W*w){pl.p=Math.min(CONFIG.TRACK-1,pl.p+CONFIG.PIT_BONUS_FIRE);pl.pitFireUntil=now+3000;pl.turboUntil=now+CONFIG.TURBO_MS*2;queueEv({k:'fire',a:Object.keys(H.players).find(k=>H.players[k]===pl)})}
   else if(ms<CONFIG.PIT_NICE_W*w)pl.p=Math.min(CONFIG.TRACK-1,pl.p+CONFIG.PIT_BONUS_NICE);
-  else pl.p=Math.max(0,pl.p-Math.min(8,(ms/w-CONFIG.PIT_NICE_W)/1000*2.5));
+  else pl.p=Math.max(0,pl.p-Math.min(3,(ms/w-CONFIG.PIT_NICE_W)/1000*1));
 }
 function queueEv(e){H.evq=H.evq||[];if(H.evq.length<4)H.evq.push(e)}
 function detectEv(){
