@@ -695,7 +695,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
     <button class="btn pk" id="bStudent">🎮 I'm a student</button>
     <button class="btn" id="bSolo">🎯 Jugar solo</button>
     <button class="btn cy" id="bTeacher">👩‍🏫 Soy el profe</button>
-    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="q_irr">5º · Irregular verbs</option><option value="q_gram">5º · Grammar (verbs, continuous, -s, comparatives)</option><option value="q_u1">5º · Unit 1 · School</option><option value="q_u2">5º · Unit 2 · In nature</option><option value="q_u3">5º · Unit 3 · Carnival</option><option value="q_all">5º · Everything</option><option value="c_u1">4º · Unit 1 · Community</option><option value="c_u2">4º · Unit 2 · My day</option><option value="c_all">4º · Units 1 + 2</option></select></label>
+    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="quinto">5º · Contenido de quinto</option><option value="cuarto">4º · Contenido de cuarto</option></select></label>
     <button class="btn sm" id="bResume" style="display:none">↩ Reanudar sala <span id="resCode"></span></button>
   </div>
   <div class="panel top"><h3>🏆 Top 10 · 15 days</h3><ol id="topList"><li class="muted">Loading…</li></ol></div>
@@ -752,7 +752,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
       <div id="hUrl"></div>
     </div>
     <div class="row">
-      <select id="hCourse" style="width:300px;font-size:18px" title="Contenido de las preguntas"><option value="q_irr">5º · Irregular verbs</option><option value="q_gram">5º · Grammar (verbs, continuous, -s, comparatives)</option><option value="q_u1">5º · Unit 1 · School</option><option value="q_u2">5º · Unit 2 · In nature</option><option value="q_u3">5º · Unit 3 · Carnival</option><option value="q_all">5º · Everything</option><option value="c_u1">4º · Unit 1 · Community</option><option value="c_u2">4º · Unit 2 · My day</option><option value="c_all">4º · Units 1 + 2</option></select>
+      <select id="hCourse" style="width:300px;font-size:18px" title="Contenido de las preguntas"><option value="quinto">5º · Contenido de quinto</option><option value="cuarto">4º · Contenido de cuarto</option></select>
       <select id="hCls" style="width:170px;font-size:18px"><option>Cuarto B</option><option>Quinto</option><option>Otra clase</option></select>
       <button class="btn" id="hStart">▶ Salida</button>
       <div id="hCount" class="muted"></div>
@@ -1006,18 +1006,11 @@ const Q_GR=[
 "Summer is ___ than winter.|warmer|warm|warmest|more warm"
 ];
 const COURSES={
- q_irr:{nm:'5º · Irregular verbs (past simple)',cls:'Quinto',items:ALLV},
- q_gram:{nm:'5º · Grammar: verbs + present continuous + -s + comparatives',cls:'Quinto',items:[...ALLV,...Q_GR]},
- q_u1:{nm:'5º · Unit 1 · School',cls:'Quinto',items:Q_U1},
- q_u2:{nm:'5º · Unit 2 · In nature',cls:'Quinto',items:Q_U2},
- q_u3:{nm:'5º · Unit 3 · Carnival',cls:'Quinto',items:Q_U3},
- q_all:{nm:'5º · Everything (units 1-3 + grammar)',cls:'Quinto',items:[...ALLV,...Q_GR,...Q_U1,...Q_U2,...Q_U3]},
- c_u1:{nm:'4º · Unit 1 · Community',cls:'Cuarto B',items:C_U1},
- c_u2:{nm:'4º · Unit 2 · My day',cls:'Cuarto B',items:C_U2},
- c_all:{nm:'4º · Units 1 + 2',cls:'Cuarto B',items:[...C_U1,...C_U2]}
+ quinto:{nm:'5º · todo el contenido',cls:'Quinto',items:[...ALLV,...Q_GR,...Q_U1,...Q_U2,...Q_U3]},
+ cuarto:{nm:'4º · todo el contenido',cls:'Cuarto B',items:[...C_U1,...C_U2]}
 };
-let COURSE='q_irr';
-function curVerbs(){return(COURSES[COURSE]||COURSES.q_irr).items}
+let COURSE='quinto';
+function curVerbs(){return(COURSES[COURSE]||COURSES.quinto).items}
 
 /*PURE-START*/
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
@@ -2166,7 +2159,7 @@ function resetPl(pl){Object.assign(pl,{qn:0,qok:0,qms:0,qdone:false,dp:0,p:0,n:0
 
 async function startHost(code){
   H.code=code||newCode();
-  {const hc=$('hCourse'),hm=$('homeCourse');if(hc&&hm){hc.value=hm.value;H.course=hm.value;COURSE=hm.value;hc.onchange=()=>{H.course=hc.value;COURSE=hc.value;const c=$('hCls');if(c)c.value=(COURSES[hc.value]||COURSES.q_irr).cls;if(H.ch&&!H.solo&&H.status==='lobby')hostSync()}}}
+  {const hc=$('hCourse'),hm=$('homeCourse');if(hc&&hm){hc.value=hm.value;H.course=hm.value;COURSE=hm.value;hc.onchange=()=>{H.course=hc.value;COURSE=hc.value;const c=$('hCls');if(c)c.value=(COURSES[hc.value]||COURSES.quinto).cls;if(H.ch&&!H.solo&&H.status==='lobby')hostSync()}}}
   show('host');
   $('hCode').textContent=H.code;
   $('hUrl').textContent='Alumnos: abrid '+location.href.split('?')[0]+'?code='+H.code;
@@ -2345,7 +2338,7 @@ function stateMsg(left,nm){
 async function hostStart(){
   if(H.status!=='lobby')return;
   if(!Object.keys(H.players).length){ask('Aún no hay jugadores en la sala.','info');return}
-  H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'q_irr':(hc&&hc.value)||'q_irr';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
+  H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'quinto':(hc&&hc.value)||'quinto';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
   H.seed=Math.floor(Math.random()*2147483647);
   H.trk=(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:['desk','farm','huerto'][Math.floor(Math.random()*3)];applyTrk(H.trk);
   Object.values(H.players).forEach((pl,ix)=>{resetPl(pl);pl.p=-(Math.floor(ix/4)*.45+.3);pl.dp=pl.p});
