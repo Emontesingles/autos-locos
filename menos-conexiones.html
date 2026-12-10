@@ -695,6 +695,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
     <button class="btn pk" id="bStudent">🎮 I'm a student</button>
     <button class="btn" id="bSolo">🎯 Jugar solo</button>
     <button class="btn cy" id="bTeacher">👩‍🏫 Soy el profe</button>
+    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px"><option value="quinto">5º · 30 verbos</option><option value="cuarto">4º · 15 verbos básicos</option></select></label>
     <button class="btn sm" id="bResume" style="display:none">↩ Reanudar sala <span id="resCode"></span></button>
   </div>
   <div class="panel top"><h3>🏆 Top 10 · 15 days</h3><ol id="topList"><li class="muted">Loading…</li></ol></div>
@@ -750,6 +751,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
       <div id="hUrl"></div>
     </div>
     <div class="row">
+      <select id="hCourse" style="width:190px;font-size:18px" title="Contenido de las preguntas"><option value="quinto">📚 Contenido: 5º</option><option value="cuarto">📚 Contenido: 4º</option></select>
       <select id="hCls" style="width:170px;font-size:18px"><option>Cuarto B</option><option>Quinto</option><option>Otra clase</option></select>
       <button class="btn" id="hStart">▶ Salida</button>
       <div id="hCount" class="muted"></div>
@@ -786,13 +788,17 @@ const SESS_TTL=3*3600*1000;
 // Todos los coches tienen EXACTAMENTE las mismas reglas: gana quien mejor sabe inglés.
 
 /* ============ PREGUNTAS (cámbialas por tus fichas) ============ */
-const VERBS=[['go','went'],['see','saw'],['eat','ate'],['drink','drank'],['buy','bought'],['take','took'],['make','made'],['give','gave'],['come','came'],['write','wrote'],['run','ran'],['swim','swam'],['sing','sang'],['drive','drove'],['fly','flew'],['know','knew'],['speak','spoke'],['break','broke'],['choose','chose'],['find','found'],['get','got'],['have','had'],['say','said'],['tell','told'],['think','thought'],['bring','brought'],['catch','caught'],['teach','taught'],['sleep','slept'],['win','won']];
+/* CURSOS: añade o edita listas aquí. quinto = 30 verbos; cuarto = los 15 más básicos (PLANTILLA: cámbiala por tu lista real) */
+const ALLV=[['go','went'],['see','saw'],['eat','ate'],['drink','drank'],['buy','bought'],['take','took'],['make','made'],['give','gave'],['come','came'],['write','wrote'],['run','ran'],['swim','swam'],['sing','sang'],['drive','drove'],['fly','flew'],['know','knew'],['speak','spoke'],['break','broke'],['choose','chose'],['find','found'],['get','got'],['have','had'],['say','said'],['tell','told'],['think','thought'],['bring','brought'],['catch','caught'],['teach','taught'],['sleep','slept'],['win','won']];
+const COURSES={quinto:{nm:'5º',verbs:ALLV},cuarto:{nm:'4º',verbs:ALLV.slice(0,15)}};
+let COURSE='quinto';
+function curVerbs(){return(COURSES[COURSE]||COURSES.quinto).verbs}
 
 /*PURE-START*/
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function getQuestion(seed,i){
-  const n=VERBS.length;
+  const VERBS=curVerbs(),n=VERBS.length;
   const order=shuffle([...Array(n).keys()],rng(seed));
   const [base,past]=VERBS[order[i%n]];
   const r=rng(seed*31+i*977+5);
@@ -1873,6 +1879,7 @@ function resetPl(pl){Object.assign(pl,{qn:0,qok:0,qms:0,qdone:false,dp:0,p:0,n:0
 
 async function startHost(code){
   H.code=code||newCode();
+  {const hc=$('hCourse'),hm=$('homeCourse');if(hc&&hm){hc.value=hm.value;H.course=hm.value;COURSE=hm.value;hc.onchange=()=>{H.course=hc.value;COURSE=hc.value;const c=$('hCls');if(c)c.value=hc.value==='cuarto'?'Cuarto B':'Quinto';if(H.ch&&!H.solo&&H.status==='lobby')hostSync()}}}
   show('host');
   $('hCode').textContent=H.code;
   $('hUrl').textContent='Alumnos: abrid '+location.href.split('?')[0]+'?code='+H.code;
@@ -2048,17 +2055,17 @@ function stateMsg(left,nm,rc){
   const now=Date.now(),s={};
   for(const [id,pl] of Object.entries(H.players))s[id]=[pl.qn|0,Math.round(pl.p*10)/10,0,pl.fin===null?-1:pl.fin,Math.max(0,pl.turboUntil-now),pl.ch,pl.pit|0,pl.qdone?1:0,pl.hn|0];
   const ids=Object.values(H.players);
-  return {t:'state',trk:H.trk,be:H.phase==='race'&&H.status==='running'?Math.round((Date.now()-H.pT0)*.1)/100:undefined,st:H.status,seed:H.seed,cls:H.cls,s,left:Math.round(left),nm:nm?namesMap():undefined,ph:H.phase,rd:H.rd,qd:[ids.filter(p=>p.qdone||(!p.bot&&!p.online)).length,ids.length],rc:rc?raceRc():undefined};
+  return {t:'state',trk:H.trk,be:H.phase==='race'&&H.status==='running'?Math.round((Date.now()-H.pT0)*.1)/100:undefined,st:H.status,seed:H.seed,cls:H.cls,s,left:Math.round(left),nm:nm?namesMap():undefined,ph:H.phase,rd:H.rd,qd:[ids.filter(p=>p.qdone||(!p.bot&&!p.online)).length,ids.length],co:H.course,rc:rc?raceRc():undefined};
 }
 async function hostStart(){
   if(H.status!=='lobby')return;
   if(!Object.keys(H.players).length){ask('Aún no hay jugadores en la sala.','info');return}
-  H.endAt=0;H.cls=$('hCls').value;H.prevRank=null;H.finalSent=false;H.evq=[];
+  H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'quinto':(hc&&hc.value)||'quinto';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
   H.seed=Math.floor(Math.random()*2147483647);
   H.trk=(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:(Math.random()<.5?'desk':'farm');applyTrk(H.trk);
   Object.values(H.players).forEach((pl,ix)=>{resetPl(pl);pl.p=-(Math.floor(ix/4)*.45+.3);pl.dp=pl.p});
   H.status='countdown';H.phase=null;
-  send(H.ch,{t:'start',trk:H.trk,seed:H.seed,cls:H.cls,limit:CONFIG.TIME_LIMIT,nm:namesMap()});
+  send(H.ch,{t:'start',co:H.course,trk:H.trk,seed:H.seed,cls:H.cls,limit:CONFIG.TIME_LIMIT,nm:namesMap()});
   await gridIntro();
   const big=$('bigNum');big.classList.add('on');
   for(let n=3;n>=1;n--){big.textContent=n;send(H.ch,{t:'tick',n});await sleep(1000)}
@@ -2185,7 +2192,7 @@ function shadowTick(){
 function onPlayerMsg(m){
   P.lastMsg=Date.now();
   switch(m.t){
-    case 'start':shadowOff();applyTrk(m.trk);PS.names=m.nm||PS.names;P.seed=m.seed;P.cls=m.cls||'';P.saved=false;setView('count');$('countNum').textContent='';break;
+    case 'start':shadowOff();applyTrk(m.trk);PS.names=m.nm||PS.names;if(m.co&&COURSES[m.co])COURSE=m.co;P.seed=m.seed;P.cls=m.cls||'';P.saved=false;setView('count');$('countNum').textContent='';break;
     case 'tick':if(P.view!=='count')setView('count');$('countNum').textContent=m.n;break;
     case 'go':shadowOff();enterRace(m.seed);break;
     case 'lobby':shadowOff();CER.tok=(CER.tok||0)+1;CER.skip=true;if(CER.wake)CER.wake();$('cer').className='';stopAuto();setView('wait');break;
@@ -2236,6 +2243,7 @@ function syncQuizUI(){
   fm.innerHTML=t;fm.style.display=(!showQ&&t&&!P.pitOn)?'block':'none';
 }
 function onState(m){
+  if(m.co&&COURSES[m.co])COURSE=m.co;
   if(m.trk)applyTrk(m.trk);
   if(m.be!=null){const b0=performance.now()-m.be*1000;PS.bt0=(PS.bt0==null||Math.abs(PS.bt0-b0)>350)?b0:PS.bt0+(b0-PS.bt0)*.2}
   if(m.nm)PS.names=m.nm;
@@ -2568,7 +2576,7 @@ function buildAdmin(){
   }
   const sep=document.createElement('div');sep.textContent='🎬 Ver animaciones';sep.style.cssText='font:900 12px system-ui;color:#ffd23f;margin-top:4px';p.append(sep);
   const c=mkBtn('Personaje: '+C[admChar][0]+' ▸',()=>{admChar=(admChar+1)%10;buildAdmin()});p.append(c);
-  p.append(mkBtn('🏆 Animación de victoria: '+C[admChar][0],()=>previewVictory(admChar)),mkBtn('🏆 Ver podio final',previewPodium),
+  p.append(mkBtn('🏆 Animación de victoria: '+C[admChar][0],()=>previewVictory(admChar)),mkBtn('📚 Contenido: '+COURSES[COURSE].nm+' (pulsa para cambiar)',function(){COURSE=H.course=(COURSE==='quinto'?'cuarto':'quinto');const hc=$('hCourse'),hm=$('homeCourse');if(hc)hc.value=COURSE;if(hm)hm.value=COURSE;this.textContent='📚 Contenido: '+COURSES[COURSE].nm+' (pulsa para cambiar)'}),mkBtn('🏆 Ver podio final',previewPodium),
     mkBtn('📊 Ranking jugador (1º)',()=>previewResults(1,12)),mkBtn('📊 Ranking jugador (5º)',()=>previewResults(5,12)),mkBtn('😭 Ranking jugador (último)',()=>previewResults(12,12)),
     mkBtn('📺 Ranking pantalla profe',previewHostRanking),mkBtn('🔢 Cuenta atrás',previewCount),mkBtn('🎬 Intro',previewIntro),
     mkBtn('🗺️ Ver circuito: escritorio',()=>previewTrack('desk')),mkBtn('🧀 Ver circuito: casa de campo (escobas)',()=>previewTrack('farm')),
