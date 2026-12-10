@@ -695,7 +695,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
     <button class="btn pk" id="bStudent">🎮 I'm a student</button>
     <button class="btn" id="bSolo">🎯 Jugar solo</button>
     <button class="btn cy" id="bTeacher">👩‍🏫 Soy el profe</button>
-    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px"><option value="quinto">5º · 30 verbos</option><option value="cuarto">4º · 15 verbos básicos</option></select></label>
+    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="q_irr">5º · Irregular verbs</option><option value="q_gram">5º · Grammar (verbs, continuous, -s, comparatives)</option><option value="q_u1">5º · Unit 1 · School</option><option value="q_u2">5º · Unit 2 · In nature</option><option value="q_u3">5º · Unit 3 · Carnival</option><option value="q_all">5º · Everything</option><option value="c_u1">4º · Unit 1 · Community</option><option value="c_u2">4º · Unit 2 · My day</option><option value="c_all">4º · Units 1 + 2</option></select></label>
     <button class="btn sm" id="bResume" style="display:none">↩ Reanudar sala <span id="resCode"></span></button>
   </div>
   <div class="panel top"><h3>🏆 Top 10 · 15 days</h3><ol id="topList"><li class="muted">Loading…</li></ol></div>
@@ -713,6 +713,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
 
 <section id="pick" class="scr">
   <h2>Choose your racer</h2>
+  <div id="pickCourseBox" style="display:none;text-align:center;margin:6px 0"><label class="muted">📚 Contenido: <select id="pickCourse" style="font-size:18px;max-width:92vw"></select></label></div>
   <div id="pickGrid"></div>
   <div id="pickPrev"></div>
   <div id="pickTurbo"></div>
@@ -751,7 +752,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
       <div id="hUrl"></div>
     </div>
     <div class="row">
-      <select id="hCourse" style="width:190px;font-size:18px" title="Contenido de las preguntas"><option value="quinto">📚 Contenido: 5º</option><option value="cuarto">📚 Contenido: 4º</option></select>
+      <select id="hCourse" style="width:300px;font-size:18px" title="Contenido de las preguntas"><option value="q_irr">5º · Irregular verbs</option><option value="q_gram">5º · Grammar (verbs, continuous, -s, comparatives)</option><option value="q_u1">5º · Unit 1 · School</option><option value="q_u2">5º · Unit 2 · In nature</option><option value="q_u3">5º · Unit 3 · Carnival</option><option value="q_all">5º · Everything</option><option value="c_u1">4º · Unit 1 · Community</option><option value="c_u2">4º · Unit 2 · My day</option><option value="c_all">4º · Units 1 + 2</option></select>
       <select id="hCls" style="width:170px;font-size:18px"><option>Cuarto B</option><option>Quinto</option><option>Otra clase</option></select>
       <button class="btn" id="hStart">▶ Salida</button>
       <div id="hCount" class="muted"></div>
@@ -788,25 +789,253 @@ const SESS_TTL=3*3600*1000;
 // Todos los coches tienen EXACTAMENTE las mismas reglas: gana quien mejor sabe inglés.
 
 /* ============ PREGUNTAS (cámbialas por tus fichas) ============ */
-/* CURSOS: añade o edita listas aquí. quinto = 30 verbos; cuarto = los 15 más básicos (PLANTILLA: cámbiala por tu lista real) */
+/* CONTENIDOS: cada "pack" es lo que elige el profe al crear la sala. Formato de pregunta: "enunciado con ___|respuesta correcta|fallo1|fallo2|fallo3" */
 const ALLV=[['go','went'],['see','saw'],['eat','ate'],['drink','drank'],['buy','bought'],['take','took'],['make','made'],['give','gave'],['come','came'],['write','wrote'],['run','ran'],['swim','swam'],['sing','sang'],['drive','drove'],['fly','flew'],['know','knew'],['speak','spoke'],['break','broke'],['choose','chose'],['find','found'],['get','got'],['have','had'],['say','said'],['tell','told'],['think','thought'],['bring','brought'],['catch','caught'],['teach','taught'],['sleep','slept'],['win','won']];
-const COURSES={quinto:{nm:'5º',verbs:ALLV},cuarto:{nm:'4º',verbs:ALLV.slice(0,15)}};
-let COURSE='quinto';
-function curVerbs(){return(COURSES[COURSE]||COURSES.quinto).verbs}
+/* ---- 4º · Unit 1 Community ---- */
+const C_U1=[
+"Where do you buy food?|supermarket|cinema|museum|station",
+"Where do you watch a film?|cinema|café|post office|swimming pool",
+"Where do you send a card?|post office|supermarket|museum|skate park",
+"Where do you swim?|swimming pool|skate park|station|café",
+"Where do you catch a train?|station|cinema|museum|café",
+"Where do you look at paintings and old things?|museum|supermarket|swimming pool|post office",
+"Where do you skate?|skate park|cinema|station|café",
+"Where do you drink hot chocolate with friends?|café|post office|swimming pool|station",
+"You're at the ___. You put apples in the basket.|supermarket|museum|cinema|skate park",
+"I ___ a card at the post office.|send|borrow|meet|write",
+"She ___ a book from the library.|borrows|borrow|borrowing|borrowed",
+"We ___ friends at the café.|meet|put|send|borrow",
+"He ___ food at the supermarket.|buys|buy|buies|buying",
+"I ___ a story in my notebook.|write|borrow|meet|send",
+"I put the apples in the ___.|basket|café|cinema|post office",
+"I go to the supermarket every day. I ___ go to the supermarket.|always|never|sometimes|often",
+"I go to the cinema zero times. I ___ go to the cinema.|never|always|sometimes|often",
+"I go to the café one or two times a month. I ___ go to the café.|sometimes|always|never|often",
+"He doesn't ___ friends at the skate park.|meet|meets|meeting|met",
+"She ___ borrow books at the skate park.|doesn't|don't|isn't|not",
+"They ___ meet friends at the café.|don't|doesn't|isn't|aren't",
+"Excuse me. Is there a café ___ here?|near|nearly|next|neared",
+"Is there a post office near here? Yes, ___ is.|there|it|he|they",
+"Where is it? It's ___ there.|over|on|at|in",
+"You're at the ___. You can swim.|swimming pool|museum|post office|supermarket",
+"Which one is a place?|skate park|borrow|send|write",
+"Which one is an action (verb)?|borrow|café|museum|station",
+"He ___ a story every night.|writes|write|writing|wrote",
+"She ___ a card to her friend.|sends|send|sending|sended",
+"Do you meet friends at the café? Yes, I ___.|do|does|am|are",
+"Does she borrow books? No, she ___.|doesn't|don't|isn't|not"
+];
+/* ---- 4º · Unit 2 My day ---- */
+const C_U2=[
+"I ___ my teeth every morning.|brush|do|have|get",
+"I ___ my homework after school.|do|have|brush|watch",
+"I ___ up at 7 o'clock.|get|go|do|have",
+"I ___ home at 5 o'clock.|go|do|brush|watch",
+"I ___ to bed at 9 o'clock.|go|have|do|watch",
+"I ___ breakfast at 8 o'clock.|have|do|go|brush",
+"I ___ lunch at school.|have|do|brush|get",
+"I ___ TV in the evening.|watch|do|have|go",
+"My mum ___ dinner.|cooks|cook|cooking|cooked",
+"I ___ the dishes after dinner.|do|cook|brush|watch",
+"She ___ the washing on Saturday.|does|do|doing|did",
+"I ___ online at the weekend.|go|do|have|watch",
+"We ___ dinner at 8 o'clock.|have|do|brush|get",
+"I ___ up my room.|tidy|brush|cook|watch",
+"What time do you get up? I get up ___ 7 o'clock.|at|in|on|to",
+"When do you tidy up? I tidy up ___ the morning.|in|at|on|to",
+"I go to bed ___ 9 o'clock.|at|in|on|by",
+"Do you go online at the weekend? Yes, I ___.|do|does|am|go",
+"Do you go online at the weekend? No, I ___.|don't|doesn't|isn't|not",
+"___ do you get up? At 7 o'clock.|What time|Where|Who|How many",
+"___ do you tidy up? In the morning.|When|Where|Who|What",
+"First, I get up. ___, I brush my teeth.|Then|First|Who|Where",
+"First I get up. Then I have breakfast. ___ that, I go to school.|After|Before|And|Because",
+"Which routine is in the morning?|get up|go to bed|have dinner|cook dinner",
+"Which routine is at night?|go to bed|get up|have breakfast|have lunch",
+"He ___ up at 7 o'clock.|gets|get|getting|got",
+"She ___ her homework.|does|do|doing|did",
+"He ___ his teeth.|brushes|brush|brushing|brushed",
+"She ___ to bed at 9 o'clock.|goes|go|going|gone",
+"My dad ___ TV in the evening.|watches|watch|watching|watched",
+"She ___ breakfast at 7 o'clock.|has|have|haves|having"
+];
+/* ---- 5º · Unit 1 School ---- */
+const Q_U1=[
+"We ___ English on Mondays.|have|play|wear|clean",
+"I ___ PE twice a week.|have|wear|play|add",
+"He ___ basketball after school.|plays|play|playing|played",
+"They ___ handball at break.|play|wear|add|clean",
+"Students ___ a uniform at my school.|wear|play|add|clean",
+"She ___ a uniform every day.|wears|wear|wearing|wore",
+"We ___ drama club on Fridays.|have|wear|play|clean",
+"In the experiment, we ___ the mixture.|add|wear|play|clean",
+"Please ___ up the classroom together.|clean|wear|play|add",
+"In the science experiment, the ___ erupts.|volcano|uniform|competition|drama",
+"Our class is at the science ___.|fair|volcano|uniform|break",
+"We do ___ in science class.|experiments|uniforms|clubs|breaks",
+"A ___ is an event where people try to win.|competition|volcano|uniform|mixture",
+"We clean up ___.|together|competition|volcano|uniform",
+"He ___ lunch at school every day.|eats|eat|eating|ate",
+"She ___ the ball.|throws|throw|throwing|threw",
+"She ___ her hands before lunch.|washes|wash|washing|washed",
+"Which word ends with the sound /ɪz/?|washes|eats|throws|plays",
+"Which word ends with the sound /s/?|eats|washes|throws|plays",
+"Which word ends with the sound /z/?|throws|eats|washes|walks",
+"Right now, I ___ an experiment.|am doing|do|does|doing",
+"We ___ English every Monday.|have|are having|having|has",
+"Look! The students ___ basketball now.|are playing|play|plays|playing",
+"She ___ a uniform at school every day.|wears|is wearing|wearing|wear",
+"Shh! The teacher ___ now.|is talking|talks|talk|talking",
+"How often do you have PE? ___ a week.|Twice|Two|Second|Twelve",
+"How often do you have English? ___ times a week.|Three|Third|Thirty|Thirteen",
+"Do you like playing basketball? Yes, I ___.|do|like|am|play",
+"I like ___ handball.|playing|play|plays|to playing",
+"I don't like ___ up.|cleaning|clean|cleans|cleaned"
+];
+/* ---- 5º · Unit 2 In nature ---- */
+const Q_U2=[
+"A very big area of salt water is an ___.|ocean|stream|gate|hill",
+"Water falls from a high place: a ___.|waterfall|desert|path|gate",
+"A very dry place with sand is a ___.|desert|lake|river|waterfall",
+"A ___ is a very high hill.|mountain|stream|path|lake",
+"A big area of water with land around it is a ___.|lake|desert|hill|gate",
+"A long line of water that goes to the sea is a ___.|river|rock|field|gate",
+"A small river is a ___.|stream|ocean|mountain|desert",
+"You walk on a ___ in the forest.|path|waterfall|ocean|lake",
+"A ___ is smaller than a mountain.|hill|ocean|desert|waterfall",
+"A ___ is a hard stone.|rock|gate|field|stream",
+"Cows live in a ___.|field|desert|waterfall|ocean",
+"You open the ___ to enter the field.|gate|rock|lake|stream",
+"The ocean is very ___. It goes down a long way.|deep|dry|high|wide",
+"The desert is very ___. There is no water.|dry|deep|wide|high",
+"Mount Everest is very ___.|high|dry|deep|wide",
+"The river is very ___. It is 100 metres from one side to the other.|wide|dry|high|deep",
+"The mountain is ___ than the hill.|higher|high|highest|more high",
+"The ocean is ___ than the lake.|deeper|deep|deepest|more deep",
+"The desert is ___ than the forest.|drier|dry|driest|more dry",
+"The river is ___ than the stream.|wider|wide|widest|more wide",
+"A giraffe is ___ than a horse.|taller|tall|tallest|more tall",
+"Mount Everest is the ___ mountain in the world.|highest|higher|high|most high",
+"The Pacific is the ___ ocean.|deepest|deeper|deep|most deep",
+"This is the ___ river of all. It is wider than every other river.|widest|wider|wide|most wide",
+"A lake is ___ than a pond.|bigger|big|biggest|more big",
+"Which comparative is correct?|taller than|more tall than|tall than|tallest than",
+"What is the comparative of 'wide'?|wider|widder|more wide|widest",
+"What is the comparative of 'dry'?|drier|driest|dryier|more dry",
+"What is the superlative of 'high'?|highest|higher|most high|highiest",
+"___ there a river near here? Yes, there is.|Is|Are|Do|Does",
+"I'd like one child ___, please.|ticket|tickets|ticketing|tick",
+"Would you like to pay by cash or ___?|card|cart|car|care",
+"I'd like to ___ tickets for tomorrow, please.|book|cook|look|hook"
+];
+/* ---- 5º · Unit 3 Carnival ---- */
+const Q_U3=[
+"The ___ goes through the street with floats and music.|parade|stage|mask|drum",
+"You hit a ___ with sticks.|drum|mask|float|stage",
+"People watch the show on the ___.|stage|drum|mask|crowd",
+"You wear a ___ on your face.|mask|drum|float|firework",
+"You wear a ___ to look like a character.|costume|stage|crowd|float",
+"A big group of people is a ___.|crowd|band|drum|stage",
+"A ___ is a group of musicians.|band|crowd|mask|float",
+"A ___ is a decorated vehicle in a parade.|float|firework|stall|mask",
+"A ___ lights up the sky at night.|firework|float|drum|costume",
+"You buy snacks at a food ___.|stall|stage|mask|band",
+"He helps everyone. He is ___.|kind|selfish|nervous|embarrassed",
+"She never shares. She is ___.|selfish|kind|confident|hard-working",
+"He works very hard. He is ___.|hard-working|selfish|nervous|embarrassed",
+"She is going on stage and her legs are shaking. She feels ___.|nervous|selfish|kind|hard-working",
+"He believes he can do it. He is ___.|confident|nervous|selfish|embarrassed",
+"She forgot her words and her face went red. She is ___.|embarrassed|confident|kind|hard-working",
+"There ___ a parade yesterday.|was|were|is|are",
+"There ___ many people in the crowd.|were|was|are|is",
+"There ___ fireworks last night.|were|was|are|is",
+"There ___ a big float.|was|were|are|did",
+"There ___ any masks at the party.|weren't|wasn't|aren't|isn't",
+"There ___ a food stall. We were hungry!|wasn't|was|weren't|were",
+"I ___ nervous before the show.|was|were|am|is",
+"They ___ happy at the carnival.|were|was|are|is",
+"She ___ at the party. She was at home.|wasn't|weren't|isn't|aren't",
+"We ___ at school yesterday. It was Sunday.|weren't|wasn't|aren't|isn't",
+"___ you at the parade? Yes, I was.|Were|Was|Are|Is",
+"___ he confident? No, he wasn't.|Was|Were|Is|Are",
+"He ___ embarrassed. He was confident.|wasn't|weren't|isn't|aren't",
+"Yesterday the drummer ___ on the stage.|was|were|is|are",
+"___ we get two tickets, please?|Can|Do|Are|Is",
+"___ you want a mask?|Do|Can|Are|Is",
+"___ I have a costume, please?|Could|Do|Are|Is",
+"You can ___ the parade from here.|see|seeing|sees|saw",
+"You can ___ a mask at the stall.|buy|buying|buys|bought"
+];
+/* ---- 5º · Gramática: present continuous, -s de 3ª persona, comparatives ---- */
+const Q_GR=[
+"Look! The children ___ in the park.|are playing|play|plays|playing",
+"Shh! The baby ___.|is sleeping|sleeps|sleep|sleeping",
+"I ___ my homework now.|am doing|do|does|doing",
+"She ___ a book at the moment.|is reading|reads|read|reading",
+"We ___ football today.|are playing|plays|play|playing",
+"They ___ TV right now.|are watching|watch|watches|watching",
+"He ___ a pizza now.|is eating|eats|eat|eating",
+"What are you doing? I ___ a letter.|am writing|write|writes|writing",
+"It ___ now. Take an umbrella!|is raining|rains|rain|raining",
+"My dad ___ dinner at the moment.|is cooking|cooks|cook|cooking",
+"Are you listening? Yes, I ___.|am|do|are|listen",
+"He is ___ fast.|running|runing|runs|run",
+"They are ___ in the pool.|swimming|swiming|swims|swim",
+"She ___ English every day.|studies|studys|study|studying",
+"He ___ TV in the evening.|watches|watchs|watch|watching",
+"My sister ___ to school by bus.|goes|go|gos|going",
+"The dog ___ a lot.|sleeps|sleep|sleeping|sleepes",
+"He ___ football on Saturdays.|plays|play|playing|plaies",
+"She ___ her teeth twice a day.|brushes|brush|brushs|brushing",
+"My dad ___ breakfast at 7.|has|have|haves|having",
+"Anna ___ her homework after school.|does|do|dos|doing",
+"The teacher ___ English.|teaches|teach|teachs|teaching",
+"He ___ his hands.|washes|wash|washs|washing",
+"My cat ___ fish.|likes|like|liking|liked",
+"She ___ the guitar.|plays|play|playing|plaied",
+"He doesn't ___ milk.|drink|drinks|drinking|drank",
+"She doesn't ___ TV.|watch|watches|watching|watched",
+"An elephant is ___ than a mouse.|bigger|big|biggest|more big",
+"A cheetah is ___ than a turtle.|faster|fast|fastest|more fast",
+"My bag is ___ than your bag.|heavier|heavy|heaviest|more heavy",
+"Today is ___ than yesterday.|hotter|hot|hottest|more hot",
+"This book is ___ than that book.|longer|long|longest|more long",
+"Maths is ___ than English for me.|easier|easy|easiest|more easy",
+"Which sentence is correct?|She is taller than me.|She is more tall than me.|She is tall than me.|She is tallest than me.",
+"This is the ___ day of the year.|longest|longer|long|most long",
+"Summer is ___ than winter.|warmer|warm|warmest|more warm"
+];
+const COURSES={
+ q_irr:{nm:'5º · Irregular verbs (past simple)',cls:'Quinto',items:ALLV},
+ q_gram:{nm:'5º · Grammar: verbs + present continuous + -s + comparatives',cls:'Quinto',items:[...ALLV,...Q_GR]},
+ q_u1:{nm:'5º · Unit 1 · School',cls:'Quinto',items:Q_U1},
+ q_u2:{nm:'5º · Unit 2 · In nature',cls:'Quinto',items:Q_U2},
+ q_u3:{nm:'5º · Unit 3 · Carnival',cls:'Quinto',items:Q_U3},
+ q_all:{nm:'5º · Everything (units 1-3 + grammar)',cls:'Quinto',items:[...ALLV,...Q_GR,...Q_U1,...Q_U2,...Q_U3]},
+ c_u1:{nm:'4º · Unit 1 · Community',cls:'Cuarto B',items:C_U1},
+ c_u2:{nm:'4º · Unit 2 · My day',cls:'Cuarto B',items:C_U2},
+ c_all:{nm:'4º · Units 1 + 2',cls:'Cuarto B',items:[...C_U1,...C_U2]}
+};
+let COURSE='q_irr';
+function curVerbs(){return(COURSES[COURSE]||COURSES.q_irr).items}
 
 /*PURE-START*/
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function getQuestion(seed,i){
-  const VERBS=curVerbs(),n=VERBS.length;
+  const bank=curVerbs(),n=bank.length;
   const order=shuffle([...Array(n).keys()],rng(seed));
-  const [base,past]=VERBS[order[i%n]];
+  const it=bank[order[i%n]];
   const r=rng(seed*31+i*977+5);
-  const pool=VERBS.map(v=>v[1]).filter(x=>x!==past);
-  const wrong=[];
-  while(wrong.length<3){const c=pool[Math.floor(r()*pool.length)];if(!wrong.includes(c))wrong.push(c)}
-  const opts=shuffle([past,...wrong],r);
-  return {q:'Past simple of “'+base+'”',opts,a:past};
+  if(Array.isArray(it)){
+    const [base,past]=it;
+    const pool=ALLV.map(v=>v[1]).filter(x=>x!==past);
+    const wrong=[];
+    while(wrong.length<3){const c=pool[Math.floor(r()*pool.length)];if(!wrong.includes(c))wrong.push(c)}
+    return {q:'Past simple of “'+base+'”',opts:shuffle([past,...wrong],r),a:past};
+  }
+  const [q,a,...w]=it.split('|');
+  return {q:q.replace('___','______'),opts:shuffle([a,...shuffle(w,r).slice(0,3)],r),a};
 }
 /*PURE-END*/
 
@@ -1375,8 +1604,10 @@ const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+M
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const mix=(h,k)=>{const c=hex(h);return`rgb(${c.map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k)).join(',')})`};
 const CPS={desk:[[700,600],[1700,430],[2700,520],[3380,820],[3450,1350],[3000,1680],[2400,1450],[1900,1620],[2050,2120],[2900,2200],[3320,2560],[2700,2760],[1500,2700],[800,2460],[460,1820],[560,1100]],
+ huerto:[[600,2300],[560,1700],[800,1200],[560,760],[1200,520],[1900,700],[2500,520],[3200,600],[3500,1100],[3200,1500],[3480,2000],[3200,2480],[2500,2300],[1900,2500],[1200,2440]],
  farm:[[600,2250],[560,1700],[900,1250],[600,800],[1150,480],[1850,640],[2300,1050],[2950,620],[3500,760],[3560,1350],[3000,1650],[3450,2100],[3300,2620],[2600,2780],[2200,2280],[1700,2680],[1100,2800]]};
-const STARTN={desk:[1200,510],farm:[570,2000]};
+const STARTN={desk:[1200,510],farm:[570,2000],huerto:[580,2000]};
+const ARCH=[.2,.5,.8],OVS={};
 const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return[0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3))};
 let T,N,TC,tg,MM,O,ready=false,cur='';const TR={};
 function genT(CP,sn){
@@ -1592,12 +1823,68 @@ function buildFarm(){
  BRM.forEach((f,i)=>{const p=pos(f*LAP,0);m.fillStyle='#8a5a2a';m.beginPath();m.arc(p.x,p.y,34,0,TAU);m.fill();m.strokeStyle='#111';m.lineWidth=10;m.stroke()});
  ready=true;
 }
+
+function buildHuerto(){
+ const g=tg;g.setTransform(SCL,0,0,SCL,0,0);
+ g.fillStyle='#4f8f2f';g.fillRect(0,0,WW,WH);
+ for(let k=0;k<2600;k++){g.fillStyle=R()<.5?`rgba(30,90,20,${.15+R()*.2})`:`rgba(170,220,90,${.1+R()*.15})`;const x=R()*WW,y=R()*WH;g.fillRect(x,y,3+R()*9,2+R()*4)}
+ for(let k=0;k<60;k++){const x=R()*WW,y=R()*WH;g.fillStyle='rgba(120,90,40,.18)';g.beginPath();g.ellipse(x,y,40+R()*90,20+R()*50,R()*3,0,TAU);g.fill()}
+ /* marco de edificio de ladrillo al borde superior e inferior */
+ for(const y0 of [0,WH-70]){g.fillStyle='#b4502d';g.fillRect(0,y0,WW,70);g.strokeStyle='rgba(60,20,10,.45)';g.lineWidth=3;for(let x=0;x<WW;x+=90){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+70);g.stroke()}g.beginPath();g.moveTo(0,y0+35);g.lineTo(WW,y0+35);g.stroke()}
+ g.fillStyle='#8c9097';g.fillRect(0,0,60,WH);g.fillRect(WW-60,0,60,WH);
+ /* carretera */
+ trackPath(g);g.lineJoin='round';g.lineCap='round';
+ g.save();shadowOn(g,30,10,16,.45);g.strokeStyle='#b5b2a8';g.lineWidth=2*HW+60;g.stroke();g.restore();
+ g.strokeStyle='#8e8b82';g.lineWidth=2*HW+40;g.stroke();
+ const AP=document.createElement('canvas');AP.width=AP.height=256;const ag=AP.getContext('2d');ag.fillStyle='#6f7075';ag.fillRect(0,0,256,256);
+ for(let k=0;k<9000;k++){const v=R();ag.fillStyle=v<.5?`rgba(20,20,25,${.1+R()*.2})`:`rgba(220,220,225,${.05+R()*.12})`;ag.fillRect(R()*256,R()*256,1+R()*2.2,1+R()*2.2)}
+ g.strokeStyle=g.createPattern(AP,'repeat');g.lineWidth=2*HW;g.stroke();
+ g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=90;g.stroke();
+ trackPath(g);g.lineCap='butt';g.setLineDash([60,60]);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=6;g.stroke();g.setLineDash([]);g.lineCap='round';
+ trackPath(g);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2*HW-8;g.stroke();g.strokeStyle=g.createPattern(AP,'repeat');g.lineWidth=2*HW-18;g.stroke();
+ trackPath(g);g.lineCap='butt';g.setLineDash([60,60]);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6;g.stroke();g.setLineDash([]);g.lineCap='round';
+ /* bancales de madera con mantas negras, donde caben */
+ const BW=560,BH=200;
+ for(let y=720;y<=2100;y+=300)for(let x=760;x<=3000;x+=640){
+  const cs=[[x-30,y-30],[x+BW+30,y-30],[x-30,y+BH+30],[x+BW+30,y+BH+30],[x+BW/2,y+BH/2],[x+BW/2,y-30],[x+BW/2,y+BH+30]];
+  if(!cs.every(c=>trackDist(c[0],c[1])>HW+70))continue;
+  O.push({ax:x+BW/2,ay:y+BH/2,bx:x+BW/2,by:y+BH/2,r:BW/2+40});
+  g.fillStyle='rgba(15,15,18,.75)';rr(g,x-34,y-30,BW+68,BH+60,14);g.fill();
+  g.save();shadowOn(g,16,8,12,.4);g.fillStyle='#c9731c';g.fillRect(x,y,BW,BH);shadowOff(g);
+  g.fillStyle='#3b2a1c';g.fillRect(x+16,y+16,BW-32,BH-32);
+  for(let k=0;k<40;k++){g.fillStyle='rgba(20,12,6,.5)';g.fillRect(x+16+R()*(BW-40),y+16+R()*(BH-40),5,4)}
+  const lt=R()<.5;for(let i=0;i<9;i++)for(let j=0;j<3;j++){const px=x+50+i*((BW-100)/8),py=y+48+j*((BH-96)/2);g.fillStyle=lt?'#9ddb3a':'#4aa83a';g.beginPath();g.arc(px,py,13+R()*5,0,TAU);g.fill();g.fillStyle=lt?'#cdf27a':'#7fd05f';g.beginPath();g.arc(px-3,py-3,6,0,TAU);g.fill()}
+  g.strokeStyle='rgba(90,45,8,.6)';g.lineWidth=4;g.strokeRect(x,y,BW,BH);g.strokeStyle='rgba(255,220,150,.4)';g.lineWidth=3;g.strokeRect(x+6,y+6,BW-12,BH-12);g.restore()}
+ /* ruedas medio enterradas: hilera a los lados + arcos sobre la carretera */
+ const tire=(x,y,a,r)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(6,8,r+2,r*.7+2,0,0,TAU);g.fill();g.strokeStyle='#1f3f9a';g.lineWidth=r*.55;g.beginPath();g.arc(0,0,r*.78,Math.PI,TAU);g.stroke();g.strokeStyle='#0c1b46';g.lineWidth=3;g.beginPath();g.arc(0,0,r*.5,Math.PI,TAU);g.stroke();g.beginPath();g.arc(0,0,r*1.05,Math.PI,TAU);g.stroke();g.restore()};
+ const ov=document.createElement('canvas');ov.width=Math.round(WW*SCL);ov.height=Math.round(WH*SCL);const og=ov.getContext('2d');og.setTransform(SCL,0,0,SCL,0,0);OVS.huerto=ov;
+ ARCH.forEach(f=>{const i=Math.floor(f*N)%N,p=T[i];
+  for(const sd of [-1,1])for(let k=0;k<4;k++){const cx=p.x+p.nx*sd*(HW+36)+p.tx*(k-1.5)*70,cy=p.y+p.ny*sd*(HW+36)+p.ty*(k-1.5)*70;tire(cx,cy,p.ang+(sd>0?0:PI),44)}
+  og.save();og.translate(p.x,p.y);og.rotate(p.ang);
+  og.fillStyle='rgba(0,0,0,.28)';og.fillRect(-52,-HW-10,104,2*HW+20);
+  for(let q=0;q<2;q++){og.strokeStyle=q?'#2a55c9':'#12265e';og.lineWidth=q?30:44;og.lineCap='round';og.beginPath();og.moveTo(0,-HW-30);og.lineTo(0,HW+30);og.stroke()}
+  og.strokeStyle='#0c1b46';og.lineWidth=4;for(let y=-HW-20;y<HW+30;y+=22){og.beginPath();og.moveTo(-16,y);og.lineTo(16,y+10);og.stroke()}
+  og.fillStyle='#fff';og.font='bold 34px Bungee,Impact,sans-serif';og.textAlign='center';og.save();og.rotate(-PI/2);og.fillText('TUNNEL',0,12);og.restore();og.restore()});
+ /* ruedas sueltas por el borde */
+ for(let k=0;k<26;k++){const p=T[Math.floor(R()*N)],sd=R()<.5?-1:1,d=HW+110+R()*40;if(trackDist(p.x+p.nx*sd*d,p.y+p.ny*sd*d)<HW+80)continue;tire(p.x+p.nx*sd*d,p.y+p.ny*sd*d,R()*TAU,34+R()*12)}
+ /* flores y hojas */
+ for(let k=0;k<120;k++){const x=R()*WW,y=100+R()*(WH-200);if(trackDist(x,y)<HW+40)continue;g.fillStyle=['#ffd23f','#fff','#ff7aa8'][k%3];g.beginPath();g.arc(x,y,4+R()*4,0,TAU);g.fill()}
+ /* salida */
+ const s=T[0];g.save();g.translate(s.x,s.y);g.rotate(s.ang);const q=13;
+ for(let r=0;r<3;r++)for(let c=0;c*q<2*HW-14;c++){g.fillStyle=(r+c)%2?'#111':'#fafafa';g.fillRect(-q*1.5+r*q,-HW+7+c*q,q,Math.min(q,2*HW-14-c*q))}
+ g.fillStyle='rgba(255,255,255,.9)';g.font='40px Bungee,Impact,sans-serif';g.save();g.translate(110,0);g.rotate(PI/2);g.textAlign='center';g.fillText('START',0,14);g.restore();g.restore();
+ const m=MM.getContext('2d'),sc=MM.width/WW;m.scale(sc,sc);trackPath(m);m.lineJoin='round';m.strokeStyle='rgba(0,0,0,.6)';m.lineWidth=2*HW+90;m.stroke();m.strokeStyle='#cfd2d8';m.lineWidth=2*HW+10;m.stroke();
+ m.save();m.translate(s.x,s.y);m.rotate(s.ang);m.fillStyle='#e63946';m.fillRect(-12,-HW-20,24,2*HW+40);m.restore();
+ ARCH.forEach(f=>{const p=T[Math.floor(f*N)%N];m.fillStyle='#2a55c9';m.beginPath();m.arc(p.x,p.y,40,0,TAU);m.fill();m.strokeStyle='#111';m.lineWidth=10;m.stroke()});
+ ready=true;
+}
 /* ESCOBAS: barren el camino cada pocos segundos; si pasas justo entonces, te frenan */
 const BRM=[.2,.5,.8],BPH=[0,.33,.66],BPER=6,BDUTY=.26,BHIT=.5;
 function broomU(i,t){const c=((((t/BPER+BPH[i])%1)+1)%1);return c<BDUTY?c/BDUTY:-1}
 function broomS(i,t){const u=broomU(i,t);return(u>=.3&&u<=.7)?1:0}
 function broomS_old(i,t){const c=((((t/BPER+BPH[i])%1)+1)%1);return c<BDUTY?Math.sin(Math.PI*c/BDUTY):0}
 function drawBrooms(g,t,x0,y0,x1,y1){
+ if(cur==='huerto'){const ov=OVS.huerto;if(ov){const sx=Math.max(0,Math.floor(x0)),sy=Math.max(0,Math.floor(y0)),ex=Math.min(WW,Math.ceil(x1)),ey=Math.min(WH,Math.ceil(y1));if(ex>sx&&ey>sy)g.drawImage(ov,sx*SCL,sy*SCL,(ex-sx)*SCL,(ey-sy)*SCL,sx,sy,ex-sx,ey-sy)}return}
  if(cur!=='farm')return;
  BRM.forEach((f,i)=>{const u=broomU(i,t);if(u<0)return;
   const c0=pos(f*LAP,0);if(c0.x<x0-900||c0.x>x1+900||c0.y<y0-900||c0.y>y1+900)return;
@@ -1717,7 +2004,7 @@ function drawWorld(g,x0,y0,x1,y1){
   if(!ready)return;
   const sx=Math.max(0,Math.floor(x0)),sy=Math.max(0,Math.floor(y0)),ex=Math.min(WW,Math.ceil(x1)),ey=Math.min(WH,Math.ceil(y1));
   if(ex>sx&&ey>sy)g.drawImage(TC,sx*SCL,sy*SCL,(ex-sx)*SCL,(ey-sy)*SCL,sx,sy,ex-sx,ey-sy)}
-return{sprite,WW,WH,get N(){return N},pos,CD,drawCar,turboFX,drawWorld,get MM(){return MM},use,get cur(){return cur},drawBrooms,hitFX,broomS,BRM,BHIT,build(){if(!ready){seed=cur==='farm'?90210:20241207;if(cur==='farm')buildFarm();else buildWorld();TR[cur].ready=ready=true}},get ready(){return ready}};
+return{sprite,WW,WH,get N(){return N},pos,CD,drawCar,turboFX,drawWorld,get MM(){return MM},use,get cur(){return cur},drawBrooms,hitFX,broomS,BRM,BHIT,build(){if(!ready){seed=cur==='farm'?90210:cur==='huerto'?777:20241207;if(cur==='farm')buildFarm();else if(cur==='huerto')buildHuerto();else buildWorld();TR[cur].ready=ready=true}},get ready(){return ready}};
 })();
 
 const PS={dp:0,p:0,tb:0,lock:0,others:{},fin:-1,vis:{}};
@@ -1879,7 +2166,7 @@ function resetPl(pl){Object.assign(pl,{qn:0,qok:0,qms:0,qdone:false,dp:0,p:0,n:0
 
 async function startHost(code){
   H.code=code||newCode();
-  {const hc=$('hCourse'),hm=$('homeCourse');if(hc&&hm){hc.value=hm.value;H.course=hm.value;COURSE=hm.value;hc.onchange=()=>{H.course=hc.value;COURSE=hc.value;const c=$('hCls');if(c)c.value=hc.value==='cuarto'?'Cuarto B':'Quinto';if(H.ch&&!H.solo&&H.status==='lobby')hostSync()}}}
+  {const hc=$('hCourse'),hm=$('homeCourse');if(hc&&hm){hc.value=hm.value;H.course=hm.value;COURSE=hm.value;hc.onchange=()=>{H.course=hc.value;COURSE=hc.value;const c=$('hCls');if(c)c.value=(COURSES[hc.value]||COURSES.q_irr).cls;if(H.ch&&!H.solo&&H.status==='lobby')hostSync()}}}
   show('host');
   $('hCode').textContent=H.code;
   $('hUrl').textContent='Alumnos: abrid '+location.href.split('?')[0]+'?code='+H.code;
@@ -2058,9 +2345,9 @@ function stateMsg(left,nm){
 async function hostStart(){
   if(H.status!=='lobby')return;
   if(!Object.keys(H.players).length){ask('Aún no hay jugadores en la sala.','info');return}
-  H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'quinto':(hc&&hc.value)||'quinto';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
+  H.endAt=0;H.cls=$('hCls').value;{const hc=$('hCourse'),hm=$('homeCourse');H.course=H.solo?(hm&&hm.value)||'q_irr':(hc&&hc.value)||'q_irr';COURSE=H.course}H.prevRank=null;H.finalSent=false;H.evq=[];
   H.seed=Math.floor(Math.random()*2147483647);
-  H.trk=(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:(Math.random()<.5?'desk':'farm');applyTrk(H.trk);
+  H.trk=(FORCE_TRK&&FORCE_TRK!=='rand')?FORCE_TRK:['desk','farm','huerto'][Math.floor(Math.random()*3)];applyTrk(H.trk);
   Object.values(H.players).forEach((pl,ix)=>{resetPl(pl);pl.p=-(Math.floor(ix/4)*.45+.3);pl.dp=pl.p});
   H.status='countdown';H.phase=null;
   send(H.ch,{t:'start',co:H.course,trk:H.trk,seed:H.seed,cls:H.cls,limit:CONFIG.TIME_LIMIT,nm:namesMap()});
@@ -2148,6 +2435,7 @@ function setView(v){P.view=v;if(v!=='race')pitCleanup();show(v)}
 
 /* selección de piloto */
 function buildPick(){
+  {const bx=$('pickCourseBox'),pc=$('pickCourse'),hm=$('homeCourse');if(bx&&pc&&hm){if(!pc.options.length)pc.innerHTML=hm.innerHTML;pc.value=hm.value;pc.onchange=()=>{hm.value=pc.value};bx.style.display=P.solo?'block':'none'}}
   $('pickGrid').innerHTML=C.map((c,i)=>'<div class="pc'+(i===P.char?' sel':'')+'" data-i="'+i+'">'+faceSVG(i)+'<span>'+esc(c[0])+'</span></div>').join('');
   $('pickGrid').onclick=e=>{const el=e.target.closest('.pc');if(el)choose(+el.dataset.i)};
   choose(P.char);
@@ -2552,11 +2840,11 @@ function buildAdmin(){
   }
   const sep=document.createElement('div');sep.textContent='🎬 Ver animaciones';sep.style.cssText='font:900 12px system-ui;color:#ffd23f;margin-top:4px';p.append(sep);
   const c=mkBtn('Personaje: '+C[admChar][0]+' ▸',()=>{admChar=(admChar+1)%10;buildAdmin()});p.append(c);
-  p.append(mkBtn('🏆 Animación de victoria: '+C[admChar][0],()=>previewVictory(admChar)),mkBtn('📚 Contenido: '+COURSES[COURSE].nm+' (pulsa para cambiar)',function(){COURSE=H.course=(COURSE==='quinto'?'cuarto':'quinto');const hc=$('hCourse'),hm=$('homeCourse');if(hc)hc.value=COURSE;if(hm)hm.value=COURSE;this.textContent='📚 Contenido: '+COURSES[COURSE].nm+' (pulsa para cambiar)'}),mkBtn('🏆 Ver podio final',previewPodium),
+  p.append(mkBtn('🏆 Animación de victoria: '+C[admChar][0],()=>previewVictory(admChar)),mkBtn('📚 '+COURSES[COURSE].nm+' (pulsa para cambiar)',function(){COURSE=H.course=(k=>k[(k.indexOf(COURSE)+1)%k.length])(Object.keys(COURSES));const hc=$('hCourse'),hm=$('homeCourse');if(hc)hc.value=COURSE;if(hm)hm.value=COURSE;this.textContent='📚 '+COURSES[COURSE].nm+' (pulsa para cambiar)'}),mkBtn('🏆 Ver podio final',previewPodium),
     mkBtn('📊 Ranking jugador (1º)',()=>previewResults(1,12)),mkBtn('📊 Ranking jugador (5º)',()=>previewResults(5,12)),mkBtn('😭 Ranking jugador (último)',()=>previewResults(12,12)),
     mkBtn('📺 Ranking pantalla profe',previewHostRanking),mkBtn('🔢 Cuenta atrás',previewCount),mkBtn('🎬 Intro',previewIntro),
-    mkBtn('🗺️ Ver circuito: escritorio',()=>previewTrack('desk')),mkBtn('🧀 Ver circuito: casa de campo (escobas)',()=>previewTrack('farm')),
-    mkBtn('🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo'})[FORCE_TRK],function(){FORCE_TRK=FORCE_TRK==='rand'?'desk':FORCE_TRK==='desk'?'farm':'rand';this.textContent='🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo'})[FORCE_TRK]}));
+    mkBtn('🗺️ Ver circuito: escritorio',()=>previewTrack('desk')),mkBtn('🧀 Ver circuito: casa de campo (escobas)',()=>previewTrack('farm')),mkBtn('🥬 Ver circuito: huerto (bancales y túneles de ruedas)',()=>previewTrack('huerto')),
+    mkBtn('🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo',huerto:'huerto'})[FORCE_TRK],function(){FORCE_TRK=FORCE_TRK==='rand'?'desk':FORCE_TRK==='desk'?'farm':FORCE_TRK==='farm'?'huerto':'rand';this.textContent='🎲 Próxima partida: '+({rand:'aleatorio',desk:'escritorio',farm:'casa de campo',huerto:'huerto'})[FORCE_TRK]}));
   [['fast','Pit RÁPIDO 🔥'],['medium','Pit MEDIO 👍'],['slow','Pit LENTO 🐢']].forEach(([k,t])=>p.append(mkBtn(t,()=>previewPit(k))));
 }
 let admChar=0,ADMP=0,ADMR=null;
