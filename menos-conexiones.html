@@ -695,7 +695,7 @@ input,select{border-radius:6px;border:4px solid #111;box-shadow:0 5px 0 #111,ins
     <button class="btn pk" id="bStudent">🎮 I'm a student</button>
     <button class="btn" id="bSolo">🎯 Jugar solo</button>
     <button class="btn cy" id="bTeacher">👩‍🏫 Soy el profe</button>
-    <label class="muted" style="display:block;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="quinto">5º · Contenido de quinto</option><option value="cuarto">4º · Contenido de cuarto</option></select></label>
+    <label class="muted" style="display:none;width:100%;margin-top:6px">📚 Contenido: <select id="homeCourse" style="font-size:18px;max-width:100%"><option value="quinto">5º · Contenido de quinto</option><option value="cuarto">4º · Contenido de cuarto</option></select></label>
     <button class="btn sm" id="bResume" style="display:none">↩ Reanudar sala <span id="resCode"></span></button>
   </div>
   <div class="panel top"><h3>🏆 Top 10 · 15 days</h3><ol id="topList"><li class="muted">Loading…</li></ol></div>
@@ -2141,7 +2141,14 @@ function playerFrame(){
 /* ============ HOME ============ */
 $('bStudent').onclick=()=>goto(()=>{show('join');const c=new URLSearchParams(location.search).get('code');if(c)$('code').value=c.toUpperCase();});
 $('bBack1').onclick=()=>show('home');
+function askLevel(){return new Promise(res=>{
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(10,8,30,.88);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML='<div style="background:#1b1440;border:4px solid #ffd84a;border-radius:18px;padding:22px 20px;text-align:center;max-width:460px;width:100%"><div style="font:900 26px Bungee,Impact,sans-serif;color:#fff;margin-bottom:6px">¿Eres de 5º o de 4º?</div><div class="muted" style="margin-bottom:16px">Who are you?</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn pk" data-l="quinto" style="font-size:30px;min-width:150px">5º</button><button class="btn cy" data-l="cuarto" style="font-size:30px;min-width:150px">4º</button></div><div style="margin-top:14px"><button class="btn sm" data-l="">← Volver</button></div></div>';
+  document.body.appendChild(o);
+  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;o.remove();const l=b.dataset.l;if(l){const hm=$('homeCourse');if(hm)hm.value=l;COURSE=l}res(l||null)};
+})}
 $('bTeacher').onclick=async()=>{
+  const l=await askLevel();if(!l)return;
   goto(()=>startHost());
 };
 (function(){let o=null;try{o=JSON.parse(localStorage.vr_host||'null')}catch(e){}
@@ -2430,7 +2437,7 @@ function setView(v){P.view=v;if(v!=='race')pitCleanup();show(v)}
 
 /* selección de piloto */
 function buildPick(){
-  {const bx=$('pickCourseBox'),pc=$('pickCourse'),hm=$('homeCourse');if(bx&&pc&&hm){if(!pc.options.length)pc.innerHTML=hm.innerHTML;pc.value=hm.value;pc.onchange=()=>{hm.value=pc.value};bx.style.display=P.solo?'block':'none'}}
+  {const bx=$('pickCourseBox'),pc=$('pickCourse'),hm=$('homeCourse');if(bx&&pc&&hm){if(!pc.options.length)pc.innerHTML=hm.innerHTML;pc.value=hm.value;pc.onchange=()=>{hm.value=pc.value};bx.style.display='none'}}
   $('pickGrid').innerHTML=C.map((c,i)=>'<div class="pc'+(i===P.char?' sel':'')+'" data-i="'+i+'">'+faceSVG(i)+'<span>'+esc(c[0])+'</span></div>').join('');
   $('pickGrid').onclick=e=>{const el=e.target.closest('.pc');if(el)choose(+el.dataset.i)};
   choose(P.char);
@@ -2808,6 +2815,7 @@ function loopbacks(){
   return [mk(onPlayerMsg),mk(onHostMsg)];
 }
 $('bSolo').onclick=()=>goto(async()=>{
+  const lv=await askLevel();if(!lv)return;
   const n=await ask('¿Cómo te llamas?','text');
   if(!n||!n.trim())return;
   P.solo=true;P.name=n.trim().slice(0,14);P.code='SOLO';P.ready=false;
